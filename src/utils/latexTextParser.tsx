@@ -1,6 +1,5 @@
 import React from 'react';
 import katex from 'katex';
-import DOMPurify from 'isomorphic-dompurify';
 import 'katex/dist/katex.min.css';
 
 // Helper to format camelCase, snake_case keys into Title Case words
@@ -24,18 +23,44 @@ export const formatKeyToTitle = (key: string): string => {
     .join(' ');
 };
 
+const InlineMathComponent = ({ math, className }: { math: string; className: string }) => {
+  const containerRef = React.useRef<HTMLSpanElement>(null);
+
+  React.useEffect(() => {
+    if (containerRef.current) {
+      try {
+        katex.render(math, containerRef.current, { displayMode: false, throwOnError: false });
+      } catch (e) {
+        containerRef.current.textContent = `$${math}$`;
+      }
+    }
+  }, [math]);
+
+  return <span ref={containerRef} className={className} />;
+};
+
 // Helper to safely render inline math using KaTeX
 export const renderInlineMath = (
   math: string,
   className: string = 'inline-math px-1 text-amber-500 font-semibold font-serif'
 ) => {
-  try {
-    const html = katex.renderToString(math, { displayMode: false, throwOnError: false });
-    const cleanHtml = DOMPurify.sanitize(html);
-    return <span dangerouslySetInnerHTML={{ __html: cleanHtml }} className={className} />;
-  } catch (e) {
-    return <span className="text-amber-600 font-mono">${math}$</span>;
-  }
+  return <InlineMathComponent math={math} className={className} />;
+};
+
+const BlockMathComponent = ({ math, className }: { math: string; className: string }) => {
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (containerRef.current) {
+      try {
+        katex.render(math, containerRef.current, { displayMode: true, throwOnError: false });
+      } catch (e) {
+        containerRef.current.textContent = `$$${math}$$`;
+      }
+    }
+  }, [math]);
+
+  return <div ref={containerRef} className={className} />;
 };
 
 // Helper to safely render block math using KaTeX
@@ -43,13 +68,7 @@ export const renderBlockMath = (
   math: string,
   className: string = 'block-math my-4 overflow-x-auto py-3 px-5 bg-slate-950/40 rounded-xl border border-slate-800/80 flex justify-center text-slate-200'
 ) => {
-  try {
-    const html = katex.renderToString(math, { displayMode: true, throwOnError: false });
-    const cleanHtml = DOMPurify.sanitize(html);
-    return <div dangerouslySetInnerHTML={{ __html: cleanHtml }} className={className} />;
-  } catch (e) {
-    return <div className="text-amber-500 font-mono text-center my-3">$${math}$$</div>;
-  }
+  return <BlockMathComponent math={math} className={className} />;
 };
 
 // Helper to parse strings for bold (**...**) and inline math ($...$ or $$...$$)
