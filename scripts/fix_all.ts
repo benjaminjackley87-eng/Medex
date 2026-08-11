@@ -4,7 +4,10 @@ import path from 'path';
 // 1. Fix absolute paths in App.tsx
 const appPath = 'src/App.tsx';
 let appContent = fs.readFileSync(appPath, 'utf-8');
-appContent = appContent.replace(/F:\/Repositories\/Medex\/src\//g, './');
+const absoluteSrcPath = path.resolve(process.cwd(), 'src').replace(/\\/g, '/');
+const escapedSrcPath = absoluteSrcPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const absoluteSrcRegex = new RegExp(escapedSrcPath + '/', 'g');
+appContent = appContent.replace(absoluteSrcRegex, './');
 fs.writeFileSync(appPath, appContent);
 console.log('Fixed absolute paths in App.tsx');
 
