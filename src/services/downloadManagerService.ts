@@ -241,20 +241,17 @@ export class DownloadManagerService {
         }
 
         if (step.positiveFindings) {
-          const processedFindings = [];
-          for (let pfIdx = 0; pfIdx < step.positiveFindings.length; pfIdx++) {
-            const pf = step.positiveFindings[pfIdx];
+          const findingPromises = step.positiveFindings.map(async (pf, pfIdx) => {
             if (pf.imageUrl) {
               const pfAssetId = await this.fetchAndStoreAsset(
                 pf.imageUrl,
                 `finding_${step.id}_${pfIdx}`
               );
-              processedFindings.push({ ...pf, localImageUrl: pfAssetId });
-            } else {
-              processedFindings.push(pf);
+              return { ...pf, localImageUrl: pfAssetId };
             }
-          }
-          processedStep.positiveFindings = processedFindings;
+            return pf;
+          });
+          processedStep.positiveFindings = await Promise.all(findingPromises);
         }
         processedSteps.push(processedStep);
       }
