@@ -12,6 +12,12 @@ export interface SearchDocument {
   subtitle: string;
   content: string;
   tags: string[];
+
+  // Pre-computed normalized fields for faster search
+  _normTitle?: string;
+  _normSubtitle?: string;
+  _normContent?: string;
+  _normTagsJoined?: string;
 }
 
 export interface SearchResult {
@@ -141,6 +147,14 @@ class LocalSearchService {
         }
       });
 
+      // Pre-compute normalized fields for fast searching
+      docs.forEach((doc) => {
+        doc._normTitle = this.normalizeString(doc.title);
+        doc._normSubtitle = this.normalizeString(doc.subtitle);
+        doc._normContent = this.normalizeString(doc.content);
+        doc._normTagsJoined = doc.tags.map((t) => this.normalizeString(t)).join(' ');
+      });
+
       this.documents = docs;
       this.isIndexed = true;
     } catch (e) {
@@ -191,10 +205,10 @@ class LocalSearchService {
       let score = 0;
       let allTermsMatched = true;
 
-      const normTitle = this.normalizeString(doc.title);
-      const normSubtitle = this.normalizeString(doc.subtitle);
-      const normContent = this.normalizeString(doc.content);
-      const normTags = doc.tags.map((t) => this.normalizeString(t));
+      const normTitle = doc._normTitle || '';
+      const normSubtitle = doc._normSubtitle || '';
+      const normContent = doc._normContent || '';
+      const normTagsJoined = doc._normTagsJoined || '';
 
       for (const term of normalizedTerms) {
         let termMatched = false;
@@ -207,7 +221,7 @@ class LocalSearchService {
         }
 
         // 2. Check tags matches
-        if (normTags.some((tag) => tag.includes(term))) {
+        if (normTagsJoined.includes(term)) {
           score += 8;
           termMatched = true;
         }
