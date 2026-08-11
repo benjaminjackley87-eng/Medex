@@ -38,7 +38,7 @@ export const ConceptSchema = z.object({
   conceptName: z.string(),
   roteData: z.record(z.string(), z.union([FormulaSchema, z.any()])).optional(),
   specialTests: z.array(SpecialTestSchema).optional(),
-  firstPrinciplesMechanics: z.any().optional(),
+  firstPrinciplesMechanics: z.union([z.string(), z.record(z.string(), z.union([z.string(), z.array(z.record(z.string(), z.string())), z.record(z.string(), z.string())]))]).optional(),
   clinicalAndAnaestheticCorrelations: z.array(ClinicalCorrelationSchema).optional()
 });
 
