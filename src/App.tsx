@@ -4,6 +4,7 @@ import Sidebar from './components/common/Sidebar';
 import DashboardView from './pages/DashboardView';
 import WorkspaceLayout from './features/ClinicalWorkspace/WorkspaceLayout';
 import DownloadManager from './components/common/DownloadManager';
+import TabLoader from './components/common/TabLoader';
 
 const LibraryView = React.lazy(() => import('./pages/LibraryView'));
 const ExamView = React.lazy(() => import('./pages/ExamView'));
@@ -55,16 +56,7 @@ function AppLayout() {
     <div className="flex h-screen bg-[#0A0C10] text-slate-200 overflow-hidden font-sans">
       <Sidebar isOnline={isOnline} />
       <main className="flex-1 overflow-y-auto relative custom-scrollbar">
-        <React.Suspense
-          fallback={
-            <div className="flex h-full items-center justify-center text-slate-400 py-24 flex-col gap-3">
-              <div className="w-8 h-8 border-4 border-cyan-500/30 border-t-cyan-500 rounded-full animate-spin" />
-              <span className="text-[10px] font-black uppercase tracking-widest">
-                Loading Module...
-              </span>
-            </div>
-          }
-        >
+        <React.Suspense fallback={<TabLoader />}>
           <Outlet />
         </React.Suspense>
       </main>

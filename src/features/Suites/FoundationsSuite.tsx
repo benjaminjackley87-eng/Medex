@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Atom, BookOpen, Pill, Brain, Zap, Loader2, FlaskConical } from 'lucide-react';
 import SuiteLayout, { SuiteTab } from '../../components/ui/SuiteLayout';
 import GlowContainer from '../../components/ui/GlowContainer';
+import TabLoader from '../../components/common/TabLoader';
 
 // Lazy-load each science sub-module to keep bundle efficient
 const SciencesExplorer = lazy(() => import('../../pages/SciencesExplorer'));
@@ -14,18 +15,6 @@ const GlossaryView = lazy(() => import('../../pages/GlossaryView'));
 interface FoundationsSuiteProps {
   onBack?: () => void;
 }
-
-/** Loading fallback used inside each tab */
-const TabLoader = () => (
-  <div className="flex items-center justify-center py-24">
-    <div className="flex flex-col items-center gap-3">
-      <Loader2 className="w-8 h-8 text-cyan-500 animate-spin" />
-      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-        Loading Module...
-      </span>
-    </div>
-  </div>
-);
 
 /**
  * FoundationsSuite Component
