@@ -54,161 +54,158 @@ export const FoundationsSuite: React.FC<FoundationsSuiteProps> = ({ onBack }) =>
     { id: 'glossary', label: 'Glossary', icon: BookOpen }
   ];
 
-  // ── Sidebar (Column 1) context per tab ───────────────────────────────────
-  const renderSidebar = () => {
-    switch (activeTab) {
-      case 'sciences':
-        return (
-          <div className="space-y-5">
-            <div>
-              <h3 className="text-[10px] font-black text-slate-200 uppercase tracking-widest mb-2">
-                Sciences Explorer
-              </h3>
-              <p className="text-xs font-medium text-slate-400 leading-relaxed">
-                Interactive physiological simulators, pressure-volume loops, and Frank–Starling
-                mechanics.
-              </p>
-            </div>
-            <div className="p-3 bg-cyan-950/30 border border-cyan-500/15 rounded-xl space-y-2">
-              <span className="text-[9px] font-black uppercase tracking-wider text-cyan-400 block">
-                Modules Available
-              </span>
-              {[
-                'Cardiovascular PV-Loop',
-                'OHDC+ Simulator',
-                'Respiratory Mechanics',
-                'Pharmacokinetics'
-              ].map((m) => (
-                <div key={m} className="flex items-center gap-2">
-                  <div className="w-1 h-1 rounded-full bg-cyan-500" />
-                  <span className="text-[10px] font-bold text-slate-400">{m}</span>
-                </div>
-              ))}
-            </div>
+  // Configuration for tab content
+  const tabConfig: Record<string, { sidebar: React.ReactNode; content: React.ReactNode }> = {
+    sciences: {
+      sidebar: (
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-[10px] font-black text-slate-200 uppercase tracking-widest mb-2">
+              Sciences Explorer
+            </h3>
+            <p className="text-xs font-medium text-slate-400 leading-relaxed">
+              Interactive physiological simulators, pressure-volume loops, and Frank–Starling
+              mechanics.
+            </p>
           </div>
-        );
-      case 'pharmacology':
-        return (
-          <div className="space-y-5">
-            <div>
-              <h3 className="text-[10px] font-black text-slate-200 uppercase tracking-widest mb-2">
-                Pharmacology
-              </h3>
-              <p className="text-xs font-medium text-slate-400 leading-relaxed">
-                Drug classes, mechanisms of action, pharmacokinetics, and clinical applications.
-              </p>
-            </div>
-            <div className="p-3 bg-purple-950/30 border border-purple-500/15 rounded-xl">
-              <span className="text-[9px] font-black uppercase tracking-wider text-purple-400 block mb-2">
-                Key Areas
-              </span>
-              {['Cardiovascular', 'Respiratory', 'CNS', 'Antimicrobials', 'Analgesics'].map((a) => (
-                <div key={a} className="flex items-center gap-2 py-1">
-                  <Pill className="w-2.5 h-2.5 text-purple-500 shrink-0" />
-                  <span className="text-[10px] font-bold text-slate-400">{a}</span>
-                </div>
-              ))}
-            </div>
+          <div className="p-3 bg-cyan-950/30 border border-cyan-500/15 rounded-xl space-y-2">
+            <span className="text-[9px] font-black uppercase tracking-wider text-cyan-400 block">
+              Modules Available
+            </span>
+            {[
+              'Cardiovascular PV-Loop',
+              'OHDC+ Simulator',
+              'Respiratory Mechanics',
+              'Pharmacokinetics'
+            ].map((m) => (
+              <div key={m} className="flex items-center gap-2">
+                <div className="w-1 h-1 rounded-full bg-cyan-500" />
+                <span className="text-[10px] font-bold text-slate-400">{m}</span>
+              </div>
+            ))}
           </div>
-        );
-      case 'anaesthetics':
-        return (
-          <div className="space-y-5">
-            <div>
-              <h3 className="text-[10px] font-black text-slate-200 uppercase tracking-widest mb-2">
-                Anaesthetics & CC
-              </h3>
-              <p className="text-xs font-medium text-slate-400 leading-relaxed">
-                Anaesthetic agents, regional techniques, ventilator management, and ICU protocols.
-              </p>
-            </div>
-            <div className="p-3 bg-rose-950/20 border border-rose-500/10 rounded-xl">
-              <span className="text-[9px] font-black uppercase tracking-wider text-rose-400 block mb-1">
-                ⚠ Priority Topics
-              </span>
-              <p className="text-[10px] font-medium text-slate-400">
-                Inhalational agents, TIVA protocols, difficult airway algorithms.
-              </p>
-            </div>
+        </div>
+      ),
+      content: (
+        <Suspense fallback={<TabLoader />}>
+          <SciencesExplorer onBack={handleBack} />
+        </Suspense>
+      )
+    },
+    pharmacology: {
+      sidebar: (
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-[10px] font-black text-slate-200 uppercase tracking-widest mb-2">
+              Pharmacology
+            </h3>
+            <p className="text-xs font-medium text-slate-400 leading-relaxed">
+              Drug classes, mechanisms of action, pharmacokinetics, and clinical applications.
+            </p>
           </div>
-        );
-      case 'neuropraxia':
-        return (
-          <div className="space-y-5">
-            <div>
-              <h3 className="text-[10px] font-black text-slate-200 uppercase tracking-widest mb-2">
-                Neuropraxia
-              </h3>
-              <p className="text-xs font-medium text-slate-400 leading-relaxed">
-                Neuroanatomy, peripheral nerve injuries, plexus anatomy, and clinical
-                neuropathology.
-              </p>
-            </div>
+          <div className="p-3 bg-purple-950/30 border border-purple-500/15 rounded-xl">
+            <span className="text-[9px] font-black uppercase tracking-wider text-purple-400 block mb-2">
+              Key Areas
+            </span>
+            {['Cardiovascular', 'Respiratory', 'CNS', 'Antimicrobials', 'Analgesics'].map((a) => (
+              <div key={a} className="flex items-center gap-2 py-1">
+                <Pill className="w-2.5 h-2.5 text-purple-500 shrink-0" />
+                <span className="text-[10px] font-bold text-slate-400">{a}</span>
+              </div>
+            ))}
           </div>
-        );
-      case 'glossary':
-        return (
-          <div className="space-y-5">
-            <div>
-              <h3 className="text-[10px] font-black text-slate-200 uppercase tracking-widest mb-2">
-                Clinical Glossary
-              </h3>
-              <p className="text-xs font-medium text-slate-400 leading-relaxed">
-                Definitions, eponyms, abbreviations, and clinical terminology across all
-                specialties.
-              </p>
-            </div>
-            <div className="p-3 bg-slate-900/60 border border-white/5 rounded-xl">
-              <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block mb-1">
-                Tip
-              </span>
-              <p className="text-[10px] text-slate-400 leading-relaxed">
-                Search by term, system, or prefix for rapid lookup during clinical sessions.
-              </p>
-            </div>
+        </div>
+      ),
+      content: (
+        <Suspense fallback={<TabLoader />}>
+          <GenericPharmacologyView />
+        </Suspense>
+      )
+    },
+    anaesthetics: {
+      sidebar: (
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-[10px] font-black text-slate-200 uppercase tracking-widest mb-2">
+              Anaesthetics & CC
+            </h3>
+            <p className="text-xs font-medium text-slate-400 leading-relaxed">
+              Anaesthetic agents, regional techniques, ventilator management, and ICU protocols.
+            </p>
           </div>
-        );
-      default:
-        return null;
+          <div className="p-3 bg-rose-950/20 border border-rose-500/10 rounded-xl">
+            <span className="text-[9px] font-black uppercase tracking-wider text-rose-400 block mb-1">
+              ⚠ Priority Topics
+            </span>
+            <p className="text-[10px] font-medium text-slate-400">
+              Inhalational agents, TIVA protocols, difficult airway algorithms.
+            </p>
+          </div>
+        </div>
+      ),
+      content: (
+        <Suspense fallback={<TabLoader />}>
+          <AnaestheticsCCView />
+        </Suspense>
+      )
+    },
+    neuropraxia: {
+      sidebar: (
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-[10px] font-black text-slate-200 uppercase tracking-widest mb-2">
+              Neuropraxia
+            </h3>
+            <p className="text-xs font-medium text-slate-400 leading-relaxed">
+              Neuroanatomy, peripheral nerve injuries, plexus anatomy, and clinical
+              neuropathology.
+            </p>
+          </div>
+        </div>
+      ),
+      content: (
+        <Suspense fallback={<TabLoader />}>
+          <NeuropraxiaView />
+        </Suspense>
+      )
+    },
+    glossary: {
+      sidebar: (
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-[10px] font-black text-slate-200 uppercase tracking-widest mb-2">
+              Clinical Glossary
+            </h3>
+            <p className="text-xs font-medium text-slate-400 leading-relaxed">
+              Definitions, eponyms, abbreviations, and clinical terminology across all
+              specialties.
+            </p>
+          </div>
+          <div className="p-3 bg-slate-900/60 border border-white/5 rounded-xl">
+            <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 block mb-1">
+              Tip
+            </span>
+            <p className="text-[10px] text-slate-400 leading-relaxed">
+              Search by term, system, or prefix for rapid lookup during clinical sessions.
+            </p>
+          </div>
+        </div>
+      ),
+      content: (
+        <Suspense fallback={<TabLoader />}>
+          <GlossaryView onBack={handleBack} />
+        </Suspense>
+      )
     }
   };
 
+  // ── Sidebar (Column 1) context per tab ───────────────────────────────────
+  const renderSidebar = () => tabConfig[activeTab]?.sidebar || null;
+
   // ── Main Content (Column 2) ───────────────────────────────────────────────
   const renderContent = () => {
-    switch (activeTab) {
-      case 'sciences':
-        return (
-          <Suspense fallback={<TabLoader />}>
-            <SciencesExplorer onBack={handleBack} />
-          </Suspense>
-        );
-      case 'pharmacology':
-        return (
-          <Suspense fallback={<TabLoader />}>
-            <GenericPharmacologyView />
-          </Suspense>
-        );
-      case 'anaesthetics':
-        return (
-          <Suspense fallback={<TabLoader />}>
-            <AnaestheticsCCView />
-          </Suspense>
-        );
-      case 'neuropraxia':
-        return (
-          <Suspense fallback={<TabLoader />}>
-            <NeuropraxiaView />
-          </Suspense>
-        );
-      case 'glossary':
-        return (
-          <Suspense fallback={<TabLoader />}>
-            <GlossaryView onBack={handleBack} />
-          </Suspense>
-        );
-      default:
-        return <p className="text-slate-400 p-8">Select a module from the tab bar.</p>;
-    }
+    const config = tabConfig[activeTab];
+    return config ? config.content : <p className="text-slate-400 p-8">Select a module from the tab bar.</p>;
   };
 
   // ── Detail Panel (Column 3) — quick reference ──────────────────────────
