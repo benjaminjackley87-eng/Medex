@@ -44,104 +44,94 @@ export const DiagnosticReasoningSuite: React.FC<DiagnosticReasoningSuiteProps> =
     { id: 'dermRevisor', label: 'Dermatology Revisor', icon: Sparkles }
   ];
 
-  // Sidebar content (Column 1) based on active tab
-  const renderSidebar = () => {
-    switch (activeTab) {
-      case 'symptomChecker':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Triage Assistance
-            </h3>
-            <p>Input patient presentation symptoms to map them to appropriate physical exams.</p>
-            <div className="p-3 bg-slate-900/60 border border-indigo-500/10 rounded-xl space-y-1">
-              <span className="font-bold text-[9px] uppercase tracking-wider text-indigo-400 block">
-                Pro Tip
-              </span>
-              <p className="text-[10px]">
-                Be specific about symptom duration, severity, and patient age.
-              </p>
-            </div>
-          </div>
-        );
-      case 'finder':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Search Index
-            </h3>
-            <p>
-              Drill down into specific physical signs and learn their underlying clinical
-              significance.
+  // Configuration for tab content
+  const tabConfig: Record<string, { sidebar: React.ReactNode; content: React.ReactNode }> = {
+    symptomChecker: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Triage Assistance
+          </h3>
+          <p>Input patient presentation symptoms to map them to appropriate physical exams.</p>
+          <div className="p-3 bg-slate-900/60 border border-indigo-500/10 rounded-xl space-y-1">
+            <span className="font-bold text-[9px] uppercase tracking-wider text-indigo-400 block">
+              Pro Tip
+            </span>
+            <p className="text-[10px]">
+              Be specific about symptom duration, severity, and patient age.
             </p>
           </div>
-        );
-      case 'correlation':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Pathophysiology
-            </h3>
-            <p>
-              Visualize structural connections between organ system exams, physiological loops, and
-              key findings.
-            </p>
-          </div>
-        );
-      case 'dermRevisor':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Visual Reference
-            </h3>
-            <p>
-              Browse high-fidelity dermatological clinical reference images and diagnostic
-              indicators.
-            </p>
-          </div>
-        );
-      default:
-        return null;
+        </div>
+      ),
+      content: <SymptomChecker onSelectExam={handleSelectExam} />
+    },
+    finder: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Search Index
+          </h3>
+          <p>
+            Drill down into specific physical signs and learn their underlying clinical
+            significance.
+          </p>
+        </div>
+      ),
+      content: <ClinicalFinder onNavigateToGlossary={handleNavigateToGlossary} />
+    },
+    correlation: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Pathophysiology
+          </h3>
+          <p>
+            Visualize structural connections between organ system exams, physiological loops, and
+            key findings.
+          </p>
+        </div>
+      ),
+      content: (
+        <ClinicalCorrelationView
+          onNavigateToInvestigations={handleNavigateToInvestigations}
+          onNavigateToGlossary={handleNavigateToGlossary}
+        />
+      )
+    },
+    dermRevisor: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Visual Reference
+          </h3>
+          <p>
+            Browse high-fidelity dermatological clinical reference images and diagnostic
+            indicators.
+          </p>
+        </div>
+      ),
+      content: <DermatologyRevisor onBack={handleBack} />
     }
   };
 
+  // Sidebar content (Column 1) based on active tab
+  const renderSidebar = () => tabConfig[activeTab]?.sidebar || null;
+
   // Main content selector (Column 2)
   const renderContent = () => {
-    switch (activeTab) {
-      case 'symptomChecker':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <SymptomChecker onSelectExam={handleSelectExam} />
-          </div>
-        );
-      case 'finder':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <ClinicalFinder onNavigateToGlossary={handleNavigateToGlossary} />
-          </div>
-        );
-      case 'correlation':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <ClinicalCorrelationView
-              onNavigateToInvestigations={handleNavigateToInvestigations}
-              onNavigateToGlossary={handleNavigateToGlossary}
-            />
-          </div>
-        );
-      case 'dermRevisor':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <DermatologyRevisor onBack={handleBack} />
-          </div>
-        );
-      default:
-        return (
-          <div className="p-8 text-center text-slate-400">
-            Select a module tab from the top navigation bar.
-          </div>
-        );
+    const config = tabConfig[activeTab];
+    if (!config) {
+      return (
+        <div className="p-8 text-center text-slate-400">
+          Select a module tab from the top navigation bar.
+        </div>
+      );
     }
+    return (
+      <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
+        {config.content}
+      </div>
+    );
   };
 
   // Detail panel assistant (Column 3)

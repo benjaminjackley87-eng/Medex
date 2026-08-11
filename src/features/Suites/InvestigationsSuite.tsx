@@ -37,97 +37,87 @@ export const InvestigationsSuite: React.FC<InvestigationsSuiteProps> = ({
     { id: 'calculators', label: 'Medical Calculators', icon: Calculator }
   ];
 
-  // Sidebar content (Column 1) based on active tab
-  const renderSidebar = () => {
-    switch (activeTab) {
-      case 'labs':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Diagnostics Index
-            </h3>
-            <p>
-              Analyze arterial blood gases, liver function profiles, full blood counts, and
-              metabolic panels.
-            </p>
-          </div>
-        );
-      case 'ecg':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              ECG Library
-            </h3>
-            <p>
-              Browse typical electro-cardio waveforms, conduction delays, arrhythmias, and acute
-              ischemic changes.
-            </p>
-          </div>
-        );
-      case 'radiology':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Imaging Reference
-            </h3>
-            <p>
-              Compare normal and pathologic radiographic scans across CXR, AXR, CT, and ultrasound
-              views.
-            </p>
-          </div>
-        );
-      case 'calculators':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Clinical Calculators
-            </h3>
-            <p>
-              Rapidly evaluate clinical severity indices, GCS scores, clearance rates, and dosage
-              parameters.
-            </p>
-          </div>
-        );
-      default:
-        return null;
+  // Configuration for tab content
+  const tabConfig: Record<string, { sidebar: React.ReactNode; content: React.ReactNode }> = {
+    labs: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Diagnostics Index
+          </h3>
+          <p>
+            Analyze arterial blood gases, liver function profiles, full blood counts, and
+            metabolic panels.
+          </p>
+        </div>
+      ),
+      content: (
+        <InvestigationHub
+          initialSearchQuery={initialSearchQuery}
+          onSearchHandled={onSearchHandled}
+        />
+      )
+    },
+    ecg: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            ECG Library
+          </h3>
+          <p>
+            Browse typical electro-cardio waveforms, conduction delays, arrhythmias, and acute
+            ischemic changes.
+          </p>
+        </div>
+      ),
+      content: <ECGView />
+    },
+    radiology: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Imaging Reference
+          </h3>
+          <p>
+            Compare normal and pathologic radiographic scans across CXR, AXR, CT, and ultrasound
+            views.
+          </p>
+        </div>
+      ),
+      content: <RadiologyView />
+    },
+    calculators: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Clinical Calculators
+          </h3>
+          <p>
+            Rapidly evaluate clinical severity indices, GCS scores, clearance rates, and dosage
+            parameters.
+          </p>
+        </div>
+      ),
+      content: <ClinicalCalculatorsView />
     }
   };
 
+  // Sidebar content (Column 1) based on active tab
+  const renderSidebar = () => tabConfig[activeTab]?.sidebar || null;
+
   // Main content selector (Column 2)
   const renderContent = () => {
-    switch (activeTab) {
-      case 'labs':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <InvestigationHub
-              initialSearchQuery={initialSearchQuery}
-              onSearchHandled={onSearchHandled}
-            />
-          </div>
-        );
-      case 'ecg':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <ECGView />
-          </div>
-        );
-      case 'radiology':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <RadiologyView />
-          </div>
-        );
-      case 'calculators':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <ClinicalCalculatorsView />
-          </div>
-        );
-      default:
-        return (
-          <div className="p-8 text-center text-slate-400">Select a diagnostics module tab.</div>
-        );
+    const config = tabConfig[activeTab];
+    if (!config) {
+      return (
+        <div className="p-8 text-center text-slate-400">Select a diagnostics module tab.</div>
+      );
     }
+    return (
+      <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
+        {config.content}
+      </div>
+    );
   };
 
   // Detail panel (Column 3)

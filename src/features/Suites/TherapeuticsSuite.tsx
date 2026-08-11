@@ -31,94 +31,82 @@ export const TherapeuticsSuite: React.FC<TherapeuticsSuiteProps> = ({ onBack }) 
     { id: 'immunisation', label: 'Immunisations', icon: Calendar }
   ];
 
-  // Sidebar content (Column 1) based on active tab
-  const renderSidebar = () => {
-    switch (activeTab) {
-      case 'navigator':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Drug Reference
-            </h3>
-            <p>
-              Look up target indications, contraindications, clinical dosages, and pharmacokinetics
-              profiles.
-            </p>
-          </div>
-        );
-      case 'generic':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Pharma Classes
-            </h3>
-            <p>
-              Explore drug spectral classes, receptor-binding profiles, and systemic modes of
-              action.
-            </p>
-          </div>
-        );
-      case 'tox':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Toxicology Alert
-            </h3>
-            <p>
-              Determine signs of toxidrome overdosage, specific antidotes, and critical
-              decontamination protocols.
-            </p>
-          </div>
-        );
-      case 'immunisation':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Schedules
-            </h3>
-            <p>
-              Review national and local immunization schedules across paediatric, adult, and special
-              patient cohorts.
-            </p>
-          </div>
-        );
-      default:
-        return null;
+  // Configuration for tab content
+  const tabConfig: Record<string, { sidebar: React.ReactNode; content: React.ReactNode }> = {
+    navigator: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Drug Reference
+          </h3>
+          <p>
+            Look up target indications, contraindications, clinical dosages, and pharmacokinetics
+            profiles.
+          </p>
+        </div>
+      ),
+      content: <TherapeuticNavigator />
+    },
+    generic: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Pharma Classes
+          </h3>
+          <p>
+            Explore drug spectral classes, receptor-binding profiles, and systemic modes of
+            action.
+          </p>
+        </div>
+      ),
+      content: <GenericPharmacologyView />
+    },
+    tox: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Toxicology Alert
+          </h3>
+          <p>
+            Determine signs of toxidrome overdosage, specific antidotes, and critical
+            decontamination protocols.
+          </p>
+        </div>
+      ),
+      content: <PharmacologyToxView />
+    },
+    immunisation: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Schedules
+          </h3>
+          <p>
+            Review national and local immunization schedules across paediatric, adult, and special
+            patient cohorts.
+          </p>
+        </div>
+      ),
+      content: <ImmunisationView />
     }
   };
 
+  // Sidebar content (Column 1) based on active tab
+  const renderSidebar = () => tabConfig[activeTab]?.sidebar || null;
+
   // Main content selector (Column 2)
   const renderContent = () => {
-    switch (activeTab) {
-      case 'navigator':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <TherapeuticNavigator />
-          </div>
-        );
-      case 'generic':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <GenericPharmacologyView />
-          </div>
-        );
-      case 'tox':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <PharmacologyToxView />
-          </div>
-        );
-      case 'immunisation':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <ImmunisationView />
-          </div>
-        );
-      default:
-        return (
-          <div className="p-8 text-center text-slate-400">Select a therapeutics module tab.</div>
-        );
+    const config = tabConfig[activeTab];
+    if (!config) {
+      return (
+        <div className="p-8 text-center text-slate-400">Select a therapeutics module tab.</div>
+      );
     }
+    return (
+      <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
+        {config.content}
+      </div>
+    );
   };
 
   // Detail panel (Column 3)

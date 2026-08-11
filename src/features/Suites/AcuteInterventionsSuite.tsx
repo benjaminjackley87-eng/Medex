@@ -35,94 +35,82 @@ export const AcuteInterventionsSuite: React.FC<AcuteInterventionsSuiteProps> = (
     { id: 'neuropraxia', label: 'Neuropraxia & Nerve Maps', icon: Layers }
   ];
 
-  // Sidebar content (Column 1) based on active tab
-  const renderSidebar = () => {
-    switch (activeTab) {
-      case 'acuteCare':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Acute Guidelines
-            </h3>
-            <p>
-              Review immediate treatment sequences for anaphylaxis, status epilepticus, acute
-              asthma, and cardiac arrests.
-            </p>
-          </div>
-        );
-      case 'procedures':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Bedside Skills
-            </h3>
-            <p>
-              Step-by-step procedural guides for lumbar puncture, chest drain insertion, arterial
-              cannulation, and suturing.
-            </p>
-          </div>
-        );
-      case 'anaestheticsCC':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Critical Care
-            </h3>
-            <p>
-              Look up anaesthetic drug induction protocols, sedation scales, and neuromuscular
-              blockade guidelines.
-            </p>
-          </div>
-        );
-      case 'neuropraxia':
-        return (
-          <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
-            <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
-              Neuropraxia Maps
-            </h3>
-            <p>
-              Consult upper/lower limb nerve maps, sensory innervation charts, and nerve injury
-              classifications.
-            </p>
-          </div>
-        );
-      default:
-        return null;
+  // Configuration for tab content
+  const tabConfig: Record<string, { sidebar: React.ReactNode; content: React.ReactNode }> = {
+    acuteCare: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Acute Guidelines
+          </h3>
+          <p>
+            Review immediate treatment sequences for anaphylaxis, status epilepticus, acute
+            asthma, and cardiac arrests.
+          </p>
+        </div>
+      ),
+      content: <AcuteCareView isEditMode={isEditMode} />
+    },
+    procedures: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Bedside Skills
+          </h3>
+          <p>
+            Step-by-step procedural guides for lumbar puncture, chest drain insertion, arterial
+            cannulation, and suturing.
+          </p>
+        </div>
+      ),
+      content: <ProceduresView isEditMode={isEditMode} />
+    },
+    anaestheticsCC: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Critical Care
+          </h3>
+          <p>
+            Look up anaesthetic drug induction protocols, sedation scales, and neuromuscular
+            blockade guidelines.
+          </p>
+        </div>
+      ),
+      content: <AnaestheticsCCView />
+    },
+    neuropraxia: {
+      sidebar: (
+        <div className="space-y-4 text-slate-400 text-xs leading-relaxed font-medium">
+          <h3 className="font-bold text-slate-200 uppercase tracking-widest text-[10px]">
+            Neuropraxia Maps
+          </h3>
+          <p>
+            Consult upper/lower limb nerve maps, sensory innervation charts, and nerve injury
+            classifications.
+          </p>
+        </div>
+      ),
+      content: <NeuropraxiaView />
     }
   };
 
+  // Sidebar content (Column 1) based on active tab
+  const renderSidebar = () => tabConfig[activeTab]?.sidebar || null;
+
   // Main content selector (Column 2)
   const renderContent = () => {
-    switch (activeTab) {
-      case 'acuteCare':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <AcuteCareView isEditMode={isEditMode} />
-          </div>
-        );
-      case 'procedures':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <ProceduresView isEditMode={isEditMode} />
-          </div>
-        );
-      case 'anaestheticsCC':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <AnaestheticsCCView />
-          </div>
-        );
-      case 'neuropraxia':
-        return (
-          <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
-            <NeuropraxiaView />
-          </div>
-        );
-      default:
-        return (
-          <div className="p-8 text-center text-slate-400">Select an intervention module tab.</div>
-        );
+    const config = tabConfig[activeTab];
+    if (!config) {
+      return (
+        <div className="p-8 text-center text-slate-400">Select an intervention module tab.</div>
+      );
     }
+    return (
+      <div className="bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[32px] p-2">
+        {config.content}
+      </div>
+    );
   };
 
   // Detail panel (Column 3)
