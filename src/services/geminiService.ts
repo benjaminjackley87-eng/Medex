@@ -1450,7 +1450,7 @@ export class GeminiService {
 
     const conditionId = conditionName.toLowerCase().replace(/\s+/g, '-');
 
-    for (const raw of rawMappings) {
+    const mappingPromises = rawMappings.map(async (raw: any) => {
       // Get basic drug info to ensure we have a record
       try {
         const drugInfo = await this.getDrugInfo(raw.drug_name);
@@ -1462,9 +1462,18 @@ export class GeminiService {
           line_of_treatment: raw.line_of_treatment,
           note: raw.note
         };
-        drugMappings.push(mapping);
+        return mapping;
       } catch (e) {
         console.warn(`Failed to process drug mapping for ${raw.drug_name}:`, e);
+        return null;
+      }
+    });
+
+    const resolvedMappings = await Promise.all(mappingPromises);
+
+    for (const mapping of resolvedMappings) {
+      if (mapping !== null) {
+        drugMappings.push(mapping);
       }
     }
 
