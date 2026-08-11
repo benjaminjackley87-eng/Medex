@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { execSync } from 'child_process';
+import { execFileSync } from 'child_process';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -180,8 +180,9 @@ async function runBatch() {
     console.log(`======================================================\n`);
 
     try {
-      execSync(
-        `npx tsx scripts/generateContent.ts --objective "${obj.code}" --file "${targetFile}"`,
+      execFileSync(
+        'npx',
+        ['tsx', 'scripts/generateContent.ts', '--objective', obj.code, '--file', targetFile],
         { stdio: 'inherit' }
       );
       successCount++;
