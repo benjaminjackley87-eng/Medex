@@ -40,7 +40,12 @@ export function repairKaTeX(str: string): string {
   let newStr = str;
 
   // Fix unescaped percent signs: replace % with \% if not already escaped
-  newStr = newStr.replace(/(?<!\\)%/g, '\\%');
+  newStr = newStr.replace(/(\\*)%/g, (match, backslashes) => {
+    if (backslashes.length % 2 === 0) {
+      return backslashes + '\\%';
+    }
+    return match;
+  });
 
   // Wrap common physiological acronyms in \text{} if they are not already wrapped.
   // We only do this loosely for known variables

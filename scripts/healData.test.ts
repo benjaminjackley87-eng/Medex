@@ -54,3 +54,13 @@ describe('healData - deeplyRepairStrings', () => {
     expect(deeplyRepairStrings(input)).toEqual(expected);
   });
 });
+
+describe('healData - repairKaTeX - advanced', () => {
+  it('should properly handle multiple backslashes', () => {
+    // 2 backslashes means backslash is escaped, % is unescaped -> should add one more backslash
+    expect(repairKaTeX('50\\\\% of people')).toBe('50\\\\\\% of people');
+
+    // 3 backslashes means backslash is escaped, and another backslash escapes % -> already escaped
+    expect(repairKaTeX('50\\\\\\% of people')).toBe('50\\\\\\% of people');
+  });
+});
