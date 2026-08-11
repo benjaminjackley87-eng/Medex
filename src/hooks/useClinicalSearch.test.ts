@@ -57,4 +57,20 @@ describe('useClinicalSearch', () => {
 
     expect(result.current.results).toHaveLength(0);
   });
+
+  it('ignores non-string fields when generating didYouMean candidates', () => {
+    // id is a number, name is a string
+    // @ts-ignore - testing runtime safety
+    const { result } = renderHook(() => useClinicalSearch(mockData, 'zzz', ['id', 'name']));
+
+    expect(result.current.results).toHaveLength(0);
+    expect(result.current.didYouMean).toBeNull();
+  });
+
+  it('returns no didYouMean suggestion if the typo is too far off', () => {
+    const { result } = renderHook(() => useClinicalSearch(mockData, 'xyz123', ['name', 'category']));
+
+    expect(result.current.results).toHaveLength(0);
+    expect(result.current.didYouMean).toBeNull();
+  });
 });
