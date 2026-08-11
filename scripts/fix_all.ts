@@ -10,13 +10,13 @@ console.log('Fixed absolute paths in App.tsx');
 
 // 2. Add missing default exports in pages
 const pagesDir = 'src/pages';
-const files = fs.readdirSync(pagesDir).filter((f) => f.endsWith('.tsx'));
+const files = fs.readdirSync(pagesDir).filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx'));
 for (const file of files) {
   const filePath = path.join(pagesDir, file);
   let content = fs.readFileSync(filePath, 'utf-8');
   const baseName = path.basename(file, '.tsx');
 
-  if (!content.includes(`export default ${baseName}`)) {
+  if (!content.match(/export\s+default\s+/) && !content.match(/export\s+\{\s*[\w\s,]+as\s+default\s*\}/)) {
     content += `\nexport default ${baseName};\n`;
     fs.writeFileSync(filePath, content);
     console.log(`Added export default to ${file}`);
@@ -26,6 +26,7 @@ for (const file of files) {
 // 3. Fix types.ts
 const typesPath = 'src/types.ts';
 let typesContent = fs.readFileSync(typesPath, 'utf-8');
+
 // remove the sections added by my scripts
 const splitIndex = typesContent.indexOf('// ADDED DURING FSD REFACTOR FIXES');
 if (splitIndex !== -1) {
@@ -55,6 +56,24 @@ export type VisualAid = any;
 export type DifferentialItem = any;
 export type ManeuverType = string;
 `;
-typesContent += cleanAppends;
+
+// Only add the missing types if they don't already exist
+const missingTypes = cleanAppends.split('\n').filter(line => {
+  if (!line.trim()) return false;
+  // Extract the type or interface name
+  const match = line.match(/export\s+(?:interface|type)\s+(\w+)/);
+  if (match) {
+    const name = match[1];
+    // Check if the type/interface is already defined in the file
+    const regex = new RegExp(`export\\s+(?:interface|type|enum)\\s+${name}\\b`);
+    return !regex.test(typesContent);
+  }
+  return true;
+}).join('\n');
+
+if (missingTypes.trim()) {
+  typesContent += '\n// ADDED DURING FSD REFACTOR FIXES\n' + missingTypes;
+}
+
 fs.writeFileSync(typesPath, typesContent);
 console.log('Cleaned types.ts');
