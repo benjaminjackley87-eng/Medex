@@ -210,6 +210,14 @@ const StudyHubView: React.FC = () => {
   };
 
   const renderSidebar = () => {
+    const progressMap = progress.reduce(
+      (acc, p) => {
+        acc[p.topic] = p;
+        return acc;
+      },
+      {} as Record<string, StudyProgress>
+    );
+
     return (
       <div className="space-y-6">
         <div className="space-y-3">
@@ -218,7 +226,7 @@ const StudyHubView: React.FC = () => {
           </h3>
           <div className="space-y-1">
             {RGA_TOPICS.map((topic) => {
-              const topicProgress = progress.find((p) => p.topic === topic.name);
+              const topicProgress = progressMap[topic.name];
               return (
                 <button
                   key={topic.id}
@@ -247,6 +255,8 @@ const StudyHubView: React.FC = () => {
   };
 
   const renderDetail = () => {
+    const totalCorrect = progress.reduce((acc, p) => acc + p.correctAnswers, 0);
+    const totalAttempted = progress.reduce((acc, p) => acc + p.questionsAttempted, 0);
     return (
       <div className="space-y-6 text-slate-400 text-xs font-medium leading-relaxed">
         <div className="p-4 bg-indigo-950/20 border border-indigo-500/10 rounded-2xl">
@@ -256,21 +266,17 @@ const StudyHubView: React.FC = () => {
           <div className="space-y-3 mt-3">
             <div className="flex justify-between">
               <span className="text-slate-400">Total Score:</span>
-              <span className="font-black text-white">
-                {progress.reduce((acc, p) => acc + p.correctAnswers, 0)}
-              </span>
+              <span className="font-black text-white">{totalCorrect}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-400">Attempted:</span>
-              <span className="font-black text-white">
-                {progress.reduce((acc, p) => acc + p.questionsAttempted, 0)}
-              </span>
+              <span className="font-black text-white">{totalAttempted}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-400">Average Accuracy:</span>
               <span className="font-black text-white">
-                {progress.reduce((acc, p) => acc + p.questionsAttempted, 0) > 0
-                  ? `${Math.round((progress.reduce((acc, p) => acc + p.correctAnswers, 0) / progress.reduce((acc, p) => acc + p.questionsAttempted, 0)) * 100)}%`
+                {totalAttempted > 0
+                  ? `${Math.round((totalCorrect / totalAttempted) * 100)}%`
                   : '0%'}
               </span>
             </div>
