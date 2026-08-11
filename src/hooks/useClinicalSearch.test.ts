@@ -57,4 +57,38 @@ describe('useClinicalSearch', () => {
 
     expect(result.current.results).toHaveLength(0);
   });
+
+  it('returns all data when query is only whitespace', () => {
+    const { result } = renderHook(() => useClinicalSearch(mockData, '   ', ['name', 'category']));
+
+    expect(result.current.results).toEqual(mockData);
+    expect(result.current.didYouMean).toBeNull();
+  });
+
+  it('handles very long query strings gracefully', () => {
+    const longQuery = 'a'.repeat(1000);
+    const { result } = renderHook(() => useClinicalSearch(mockData, longQuery, ['name', 'category']));
+
+    expect(result.current.results).toHaveLength(0);
+    expect(result.current.didYouMean).toBeNull();
+  });
+
+  it('handles data with missing or undefined fields', () => {
+    const badData = [{ id: 4, name: 'Asthma' }, { id: 5, category: 'Endocrinology' }];
+    const { result } = renderHook(() => useClinicalSearch(badData as any, 'asthma', ['name', 'category']));
+
+    expect(result.current.results).toHaveLength(1);
+    expect((result.current.results[0] as any).id).toBe(4);
+  });
+
+  it('handles empty data arrays', () => {
+    const { result } = renderHook(() => useClinicalSearch([], 'Sepsis', ['name', 'category']));
+    expect(result.current.results).toHaveLength(0);
+    expect(result.current.didYouMean).toBeNull();
+  });
+
+  it('handles empty searchFields arrays', () => {
+    const { result } = renderHook(() => useClinicalSearch(mockData, 'Sepsis', []));
+    expect(result.current.results).toHaveLength(0);
+  });
 });
