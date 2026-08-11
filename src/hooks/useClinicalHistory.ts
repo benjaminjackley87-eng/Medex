@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { logger } from '../utils/logger';
 
 export interface HistoryItem {
   id: string;
@@ -20,7 +21,7 @@ export function useClinicalHistory() {
         setHistory(JSON.parse(saved));
       }
     } catch (e) {
-      console.error('Failed to load clinical history', e);
+      logger.error('Failed to load clinical history', e);
     }
   }, []);
 
@@ -29,7 +30,7 @@ export function useClinicalHistory() {
       try {
         sessionStorage.setItem('medex_clinical_history', JSON.stringify(newHistory));
       } catch (e) {
-        console.error('Failed to save clinical history', e);
+        logger.error('Failed to save clinical history', e);
       }
       return newHistory;
     });
