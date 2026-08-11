@@ -20,22 +20,39 @@ const DifferentialPanel: React.FC<DifferentialPanelProps> = ({
   const [loading, setLoading] = useState(false);
   const gemini = new GeminiService();
 
-  const generate = async () => {
-    if ((findings || []).length === 0 || !isOnline) return;
+  const generate = async (ignoreFlag?: { ignore: boolean }) => {
+    if ((findings || []).length === 0 || !isOnline) {
+      // Clear differentials and stop loading if prerequisites are not met
+      if (!ignoreFlag?.ignore) {
+        setDifferentials([]);
+        setLoading(false);
+      }
+      return;
+    }
     setLoading(true);
     try {
       const suggestions = await gemini.getDifferentialDiagnosis(findings, system);
-      setDifferentials(suggestions);
+      if (!ignoreFlag?.ignore) {
+        setDifferentials(suggestions);
+      }
     } catch (e) {
-      console.error('Differential Analysis Error:', e);
+      if (!ignoreFlag?.ignore) {
+        console.error('Differential Analysis Error:', e);
+      }
     } finally {
-      setLoading(false);
+      if (!ignoreFlag?.ignore) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    generate();
+    const ignoreFlag = { ignore: false };
+    generate(ignoreFlag);
+    return () => {
+      ignoreFlag.ignore = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [(findings || []).length]); // Re-run if finding count changes substantially
 
   return (
@@ -100,7 +117,7 @@ const DifferentialPanel: React.FC<DifferentialPanelProps> = ({
       </div>
 
       <button
-        onClick={generate}
+        onClick={() => generate()}
         disabled={loading || (findings || []).length === 0}
         className="mt-6 w-full py-3 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-blue-700 transition-colors disabled:opacity-50"
       >
