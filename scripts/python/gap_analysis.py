@@ -82,11 +82,13 @@ for file, count in sorted(mapping_stats.items(), key=lambda x: x[1], reverse=Tru
 gaps_by_prefix = {}
 for obj in uncovered:
     prefix = obj["code"].split(" ")[0]
-    gaps_by_prefix[prefix] = gaps_by_prefix.get(prefix, 0) + 1
+    if prefix not in gaps_by_prefix:
+        gaps_by_prefix[prefix] = []
+    gaps_by_prefix[prefix].append(obj)
 
 print("\nGaps by Curriculum Section:")
-for prefix, count in sorted(gaps_by_prefix.items(), key=lambda x: x[1], reverse=True):
-    print(f" - {prefix}: {count} uncovered objectives")
+for prefix, objs in sorted(gaps_by_prefix.items(), key=lambda x: len(x[1]), reverse=True):
+    print(f" - {prefix}: {len(objs)} uncovered objectives")
 
 # Write some sample uncovered objectives to a gap analysis report
 gap_report_path = r"f:\Repositories\Medex\gap_analysis_report.md"
@@ -119,14 +121,16 @@ with open(gap_report_path, "w", encoding="utf-8") as f:
         "SS_TS": "SSU Thoracic Surgery",
         "SS_OP": "SSU Ophthalmic Procedures"
     }
-    for prefix, count in sorted(gaps_by_prefix.items(), key=lambda x: x[1], reverse=True):
+    for prefix, objs in sorted(gaps_by_prefix.items(), key=lambda x: len(x[1]), reverse=True):
         desc = prefix_map.get(prefix, "Other Section")
-        f.write(f"| `{prefix}` | {desc} | {count} |\n")
+        f.write(f"| `{prefix}` | {desc} | {len(objs)} |\n")
         
     f.write("\n## Sample Uncovered Objectives\n\n")
-    for prefix in sorted(gaps_by_prefix.keys())[:10]:
+    # Get top 10 prefixes by gap count
+    top_prefixes = [k for k, v in sorted(gaps_by_prefix.items(), key=lambda x: len(x[1]), reverse=True)[:10]]
+    for prefix in top_prefixes:
         f.write(f"### Section `{prefix}` ({prefix_map.get(prefix, 'Other')})\n\n")
-        section_uncovered = [o for o in uncovered if o["code"].startswith(prefix)]
+        section_uncovered = gaps_by_prefix[prefix]
         for o in section_uncovered[:5]:
             f.write(f"- **`{o['code']}`**: {o['text']}\n")
         f.write("\n")
