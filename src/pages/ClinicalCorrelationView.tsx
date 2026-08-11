@@ -119,7 +119,6 @@ const ClinicalCorrelationView: React.FC<ClinicalCorrelationViewProps> = ({
   };
 
   const handleOpenKeySelector = async () => {
-    // @ts-ignore
     await window.aistudio.openSelectKey();
     setShowKeyGate(false);
     setIsProMode(true);
@@ -149,7 +148,6 @@ const ClinicalCorrelationView: React.FC<ClinicalCorrelationViewProps> = ({
       setError(null);
       try {
         if (isProMode) {
-          // @ts-ignore
           const hasKey = await window.aistudio.hasSelectedApiKey();
           if (!hasKey) {
             setShowKeyGate(true);
