@@ -65,7 +65,7 @@ export function KnowledgeGraphExplorer() {
 
     // 3. Fix positions for MODULE nodes in a circle
     const modules = nodes.filter((n) => n.type === 'MODULE');
-    const radius = 400; // Spread out modules
+    const radius = Math.max(800, modules.length * 30); // Spread out modules dynamically
     modules.forEach((mod, i) => {
       const angle = (i / modules.length) * 2 * Math.PI;
       mod.fx = radius * Math.cos(angle);
