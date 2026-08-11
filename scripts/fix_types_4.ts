@@ -133,6 +133,23 @@ export type ExamSystem = string;
     });
   });
 
+  // Also remove duplicate top-level declarations (interfaces, types, enums)
+  const seenDeclarations = new Set<string>();
+  typesFile.getStatements().forEach((stmt) => {
+    if (
+      stmt.isKind(SyntaxKind.InterfaceDeclaration) ||
+      stmt.isKind(SyntaxKind.TypeAliasDeclaration) ||
+      stmt.isKind(SyntaxKind.EnumDeclaration)
+    ) {
+      const name = (stmt as any).getName();
+      if (seenDeclarations.has(name)) {
+        stmt.remove();
+      } else {
+        seenDeclarations.add(name);
+      }
+    }
+  });
+
   project.saveSync();
   console.log('Fixed AST and saved!');
 }
