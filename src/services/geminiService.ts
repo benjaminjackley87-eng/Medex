@@ -70,7 +70,20 @@ import {
 
 export class GeminiService {
   private getAI(): GoogleGenAI {
-    let apiKey = process.env.GEMINI_API_KEY;
+    let apiKey = '';
+
+    // Check if we're in a Node.js environment (e.g., during tests or build scripts)
+    if (typeof process !== 'undefined' && process.env && process.env.GEMINI_API_KEY) {
+      apiKey = process.env.GEMINI_API_KEY;
+    } else if (
+      typeof import.meta !== 'undefined' &&
+      import.meta.env &&
+      import.meta.env.VITE_GEMINI_API_KEY
+    ) {
+      // Fallback to Vite environment variables if provided safely
+      apiKey = import.meta.env.VITE_GEMINI_API_KEY;
+    }
+
     if (apiKey && !apiKey.startsWith('AIzaSy')) {
       try {
         apiKey = atob(apiKey);
